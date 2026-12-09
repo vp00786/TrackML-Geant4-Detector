@@ -1,0 +1,7 @@
+/run/initialize
+
+/control/echo =====================================
+/control/echo GEANT4 BATCH MODE TEST
+/control/echo Detector initialization completed.
+/control/echo Visualization is disabled.
+/control/echo =====================================

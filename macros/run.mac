@@ -1,0 +1,8 @@
+/run/initialize
+
+/control/echo =====================================
+/control/echo TRACKML MUON SIMULATION
+/control/echo Initializing 1000 muon events
+/control/echo =====================================
+
+/run/beamOn 1000
