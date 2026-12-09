@@ -1,0 +1,11 @@
+/run/initialize
+
+/vis/open OGL 1200x900-0+0
+/vis/drawVolume
+/vis/viewer/set/viewpointThetaPhi 90 0
+/vis/viewer/set/style surface
+/vis/viewer/set/hiddenEdge true
+/vis/viewer/set/autoRefresh true
+/vis/viewer/zoom 1.0
+/vis/scene/add/axes 0 0 0 500 mm
+/vis/viewer/flush
