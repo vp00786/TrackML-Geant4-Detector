@@ -2,36 +2,59 @@
 
 ## 1. Overview
 
-The detector geometry is constructed using Geant4 from the
-CSV file `data/dimension.csv`.
+The detector geometry is constructed using Geant4, with detector dimensions loaded from the XML configuration file:
 
-The CSV describes detector volumes belonging to three
-subsystems:
+`config/detector.xml`
+
+The original detector dimensions were obtained from the TrackML dataset and converted from CSV into XML.
+
+The detector consists of three subsystems:
 - Pixel detector
 - Short-strip detector
 - Long-strip detector
 
-The current implementation constructs 48 detector volumes.
+The XML configuration contains 48 detector records. Each record generates three Geant4 components: Silicon, Carbon and FR4.
 
-## 2. CSV Structure
+**Total constructed components: 144.**
 
-The CSV contains 14 columns:
+## 2. XML Configuration
 
-| Column | Description |
+The detector configuration is stored in `config/detector.xml`.
+
+The XML file defines:
+
+- World dimensions.
+- Material properties.
+- Detector volume identifiers.
+- Layer identifiers.
+- Geometry type.
+- Z-axis boundaries.
+- Inner and outer radii.
+
+All detector dimensions are expressed in millimetres.
+
+### XML Structure
+
+The configuration contains three main sections:
+
+| Element | Description |
 |---|---|
-| volume_id | Detector subsystem identifier |
-| layer_id | Layer identifier |
-| geometry | 0 = Barrel, 1 = Endcap |
-| x_min(mm), x_max(mm) | X coordinate bounds |
-| y_min(mm), y_max(mm) | Y coordinate bounds |
-| z_min(mm), z_max(mm) | Z coordinate bounds |
-| radius(mm) | Radius information |
-| inner_radius(mm) | Inner radius |
-| outer_radius(mm) | Outer radius |
-| r_min | Minimum barrel radius |
-| r_max | Maximum barrel radius |
+| World | Defines the simulation world dimensions |
+| Materials | Defines Silicon, Carbon and FR4 materials |
+| Volumes | Contains the 48 detector geometry records |
 
-All dimensions are expressed in millimetres.
+### Detector Volume Attributes
+
+| Attribute | Description |
+|---|---|
+| volumeID | Detector subsystem identifier |
+| layerID | Detector layer identifier |
+| geometry | Barrel or Endcap |
+| geometryID | 0 = Barrel, 1 = Endcap |
+| zMin | Minimum Z coordinate |
+| zMax | Maximum Z coordinate |
+| innerRadius | Inner cylindrical radius |
+| outerRadius | Outer cylindrical radius |
 
 ## 3. Detector Subsystems
 
@@ -48,23 +71,42 @@ The detector consists of two geometric configurations.
 
 ### Barrel
 
-- Geometry identifier: 0
-- Inner radius: `r_min`
-- Outer radius: `r_max`
+- Geometry identifier: 0.
+- Inner radius obtained from `r_min`.
+- Outer radius obtained from `r_max`.
 - Extends along the Z-axis.
+- Carbon and FR4 support layers are positioned radially around the Silicon volume.
 
 ### Endcap
 
-- Geometry identifier: 1
-- Inner radius: `inner_radius(mm)`
-- Outer radius: `outer_radius(mm)`
-- Positioned along the Z-axis at the positive and negative ends.
+- Geometry identifier: 1.
+- Inner radius obtained from `inner_radius(mm)`.
+- Outer radius obtained from `outer_radius(mm)`.
+- Positioned at positive and negative Z coordinates.
+- Carbon and FR4 support layers are positioned axially before and after the Silicon volume.
 
-## 5. Geant4 Implementation
+## 5. Materials
 
-The detector volumes are constructed using `G4Tubs`.
+The implementation uses three detector materials:
 
-For each CSV record:
+| Component | Geant4 Material | Description |
+|---|---|---|
+| Silicon | G4_Si | Active detector material |
+| Carbon | G4_C | Passive support material |
+| FR4 | Custom FR4 | Approximation using silicon dioxide and polyethylene |
+
+The FR4 material is defined with:
+- Density: 1.85 g/cm³.
+- Silicon dioxide: 60%.
+- Polyethylene: 40%.
+
+Carbon and FR4 support thicknesses are configured in the XML file.
+
+## 6. Geant4 Implementation
+
+The detector geometry is constructed using Geant4's `G4Tubs` cylindrical solid.
+
+For each XML detector record:
 
 - Inner and outer radii define the cylindrical boundaries.
 - Half-length along Z is calculated as:
@@ -75,54 +117,77 @@ For each CSV record:
 
   `zCenter = (zMax + zMin) / 2`
 
-- Each volume is placed inside the world volume using `G4PVPlacement`.
+- Each component is placed inside the world volume using `G4PVPlacement`.
 
-The implementation uses silicon (`G4_Si`) as the detector material.
+The implementation uses TinyXML2 to parse the XML configuration.
 
-## 6. Visualization Colour Scheme
+Runtime detector construction does not read the original CSV file.
 
-| Subsystem | Colour |
+## 7. Visualization Colour Scheme
+
+| Component | Colour |
 |---|---|
-| Pixel | Blue |
-| Short-strip | Green |
-| Long-strip | Orange |
+| Silicon | Blue |
+| Carbon | Grey |
+| FR4 | Green |
 
-Colours are assigned using Geant4's `G4VisAttributes`
-based on the volume ID.
+Colours are assigned using Geant4's `G4VisAttributes`.
 
-## 7. Validation
+## 8. Validation
 
-The CSV validation script uses Python and pandas.
+The XML configuration and detector construction include validation checks for:
 
-Validation checks include:
-- Expected volume IDs and record counts.
-- Missing values in required columns.
+- Successful XML file loading.
+- Required XML elements and attributes.
 - Valid geometry identifiers.
+- Positive world dimensions.
+- Valid inner and outer radii.
 - Valid Z dimensions.
-- Valid barrel and endcap radii.
+- Barrel Carbon layer radial clearance.
+- Detector dimensions fitting inside the world.
+- Expected detector record count.
 
-Validation result: SUCCESS.
+### Validation Results
 
-## 8. Geometry Verification
+| Validation | Result |
+|---|---|
+| XML configuration loaded | PASS |
+| Detector records validated | 48 |
+| Silicon components constructed | 48 |
+| Carbon components constructed | 48 |
+| FR4 components constructed | 48 |
+| Total components constructed | 144 |
+| ROOT output file | PASS |
+| ROOT tree (`MuonData`) | PASS |
+| Simulation entries | 1,000 |
 
-The Geant4 implementation successfully constructed
-48 detector volumes.
+Geant4 placement overlap checking is enabled during geometry construction.
 
-The reported overlap checks passed for the constructed
-volumes.
+## 9. Simulation Output
 
-The detector was successfully displayed using Geant4
-OpenGL visualization with software rendering.
+The simulation produces ROOT output containing particle simulation information.
 
-## 9. Current Scope and Limitations
+The ROOT file is:
 
-The current implementation represents detector geometry
-using aggregate cylindrical volumes.
+`muon_simulation.root`
 
-It does not reconstruct individual sensor modules,
-supports, or detailed mechanical structures.
+The ROOT tree is:
+
+`MuonData`
+
+The validated simulation output contains 1,000 entries.
+
+## 10. Current Scope and Limitations
+
+The current implementation represents detector geometry using aggregate cylindrical volumes.
+
+It does not reconstruct individual sensor modules, their azimuthal positions, supports or detailed mechanical structures.
+
+The CSV dataset is retained as the original source of detector dimensions, while XML is used for runtime configuration.
 
 Future improvements may include:
+
+- Reconstruction of individual detector modules.
 - More detailed detector components.
 - Improved visualization and camera controls.
 - Particle tracking and hit visualization.

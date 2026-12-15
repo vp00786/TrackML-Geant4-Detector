@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Detector name="TrackML-Geant4-Detector" units="mm">
+    <World xHalf="3000" yHalf="3000" zHalf="3500" />
+    <Materials>
+        <Material name="Silicon" geant4="G4_Si" />
+        <Material name="Carbon" geant4="G4_C" thickness="2.0" />
+        <Material name="FR4" density="1.85" thickness="2.0" />
+    </Materials>
+    <Volumes>
+        <Volume volumeID="7" layerID="2" geometry="endcap" geometryID="1" zMin="-1502.5" zMax="-1497.5" innerRadius="38.64" outerRadius="175.91" />
+        <Volume volumeID="7" layerID="4" geometry="endcap" geometryID="1" zMin="-1302.5" zMax="-1297.5" innerRadius="30.5" outerRadius="175.57" />
+        <Volume volumeID="7" layerID="6" geometry="endcap" geometryID="1" zMin="-1102.5" zMax="-1097.5" innerRadius="30.45" outerRadius="176.0" />
+        <Volume volumeID="7" layerID="8" geometry="endcap" geometryID="1" zMin="-962.5" zMax="-957.5" innerRadius="30.7" outerRadius="175.97" />
+        <Volume volumeID="7" layerID="10" geometry="endcap" geometryID="1" zMin="-822.5" zMax="-817.5" innerRadius="30.13" outerRadius="175.91" />
+        <Volume volumeID="7" layerID="12" geometry="endcap" geometryID="1" zMin="-702.5" zMax="-697.5" innerRadius="30.26" outerRadius="176.0" />
+        <Volume volumeID="7" layerID="14" geometry="endcap" geometryID="1" zMin="-602.5" zMax="-597.5" innerRadius="30.19" outerRadius="175.98" />
+        <Volume volumeID="8" layerID="2" geometry="barrel" geometryID="0" zMin="-489.83" zMax="489.43" innerRadius="31.44" outerRadius="34.42" />
+        <Volume volumeID="8" layerID="4" geometry="barrel" geometryID="0" zMin="-490.47" zMax="490.78" innerRadius="71.07" outerRadius="73.88" />
+        <Volume volumeID="8" layerID="6" geometry="barrel" geometryID="0" zMin="-490.53" zMax="490.69" innerRadius="114.88" outerRadius="117.71" />
+        <Volume volumeID="8" layerID="8" geometry="barrel" geometryID="0" zMin="-490.78" zMax="490.68" innerRadius="170.78" outerRadius="173.61" />
+        <Volume volumeID="9" layerID="2" geometry="endcap" geometryID="1" zMin="597.5" zMax="602.5" innerRadius="30.21" outerRadius="175.95" />
+        <Volume volumeID="9" layerID="4" geometry="endcap" geometryID="1" zMin="697.5" zMax="702.5" innerRadius="30.21" outerRadius="175.88" />
+        <Volume volumeID="9" layerID="6" geometry="endcap" geometryID="1" zMin="817.5" zMax="822.5" innerRadius="30.24" outerRadius="175.71" />
+        <Volume volumeID="9" layerID="8" geometry="endcap" geometryID="1" zMin="957.5" zMax="962.5" innerRadius="30.6" outerRadius="175.78" />
+        <Volume volumeID="9" layerID="10" geometry="endcap" geometryID="1" zMin="1097.5" zMax="1102.5" innerRadius="32.48" outerRadius="175.8" />
+        <Volume volumeID="9" layerID="12" geometry="endcap" geometryID="1" zMin="1297.5" zMax="1302.5" innerRadius="31.13" outerRadius="176.0" />
+        <Volume volumeID="9" layerID="14" geometry="endcap" geometryID="1" zMin="1497.5" zMax="1502.5" innerRadius="31.27" outerRadius="175.9" />
+        <Volume volumeID="12" layerID="2" geometry="endcap" geometryID="1" zMin="-2954.5" zMax="-2945.5" innerRadius="240.63" outerRadius="700.45" />
+        <Volume volumeID="12" layerID="4" geometry="endcap" geometryID="1" zMin="-2554.5" zMax="-2545.5" innerRadius="240.63" outerRadius="700.49" />
+        <Volume volumeID="12" layerID="6" geometry="endcap" geometryID="1" zMin="-2154.5" zMax="-2145.5" innerRadius="240.61" outerRadius="700.16" />
+        <Volume volumeID="12" layerID="8" geometry="endcap" geometryID="1" zMin="-1804.5" zMax="-1795.5" innerRadius="240.61" outerRadius="699.4" />
+        <Volume volumeID="12" layerID="10" geometry="endcap" geometryID="1" zMin="-1504.5" zMax="-1495.5" innerRadius="240.84" outerRadius="700.04" />
+        <Volume volumeID="12" layerID="12" geometry="endcap" geometryID="1" zMin="-1224.5" zMax="-1215.5" innerRadius="240.6" outerRadius="699.41" />
+        <Volume volumeID="13" layerID="2" geometry="barrel" geometryID="0" zMin="-1081.0" zMax="1082.8" innerRadius="256.02" outerRadius="266.13" />
+        <Volume volumeID="13" layerID="4" geometry="barrel" geometryID="0" zMin="-1083.4" zMax="1083.4" innerRadius="355.71" outerRadius="365.84" />
+        <Volume volumeID="13" layerID="6" geometry="barrel" geometryID="0" zMin="-1083.4" zMax="1083.4" innerRadius="495.48" outerRadius="505.63" />
+        <Volume volumeID="13" layerID="8" geometry="barrel" geometryID="0" zMin="-1083.4" zMax="1081.0" innerRadius="655.35" outerRadius="665.5" />
+        <Volume volumeID="14" layerID="2" geometry="endcap" geometryID="1" zMin="1215.5" zMax="1224.5" innerRadius="240.61" outerRadius="699.48" />
+        <Volume volumeID="14" layerID="4" geometry="endcap" geometryID="1" zMin="1495.5" zMax="1504.5" innerRadius="240.62" outerRadius="700.36" />
+        <Volume volumeID="14" layerID="6" geometry="endcap" geometryID="1" zMin="1795.5" zMax="1804.5" innerRadius="240.6" outerRadius="699.57" />
+        <Volume volumeID="14" layerID="8" geometry="endcap" geometryID="1" zMin="2145.5" zMax="2154.5" innerRadius="240.6" outerRadius="699.46" />
+        <Volume volumeID="14" layerID="10" geometry="endcap" geometryID="1" zMin="2545.5" zMax="2554.5" innerRadius="240.6" outerRadius="700.44" />
+        <Volume volumeID="14" layerID="12" geometry="endcap" geometryID="1" zMin="2945.5" zMax="2954.5" innerRadius="240.61" outerRadius="699.73" />
+        <Volume volumeID="16" layerID="2" geometry="endcap" geometryID="1" zMin="-2955.5" zMax="-2944.5" innerRadius="755.2" outerRadius="1016.24" />
+        <Volume volumeID="16" layerID="4" geometry="endcap" geometryID="1" zMin="-2555.5" zMax="-2544.5" innerRadius="755.2" outerRadius="1016.83" />
+        <Volume volumeID="16" layerID="6" geometry="endcap" geometryID="1" zMin="-2155.5" zMax="-2144.5" innerRadius="755.31" outerRadius="1016.54" />
+        <Volume volumeID="16" layerID="8" geometry="endcap" geometryID="1" zMin="-1805.5" zMax="-1794.5" innerRadius="755.2" outerRadius="1017.27" />
+        <Volume volumeID="16" layerID="10" geometry="endcap" geometryID="1" zMin="-1505.5" zMax="-1494.5" innerRadius="755.2" outerRadius="1015.95" />
+        <Volume volumeID="16" layerID="12" geometry="endcap" geometryID="1" zMin="-1225.5" zMax="-1214.5" innerRadius="755.2" outerRadius="1017.26" />
+        <Volume volumeID="17" layerID="2" geometry="barrel" geometryID="0" zMin="-1078.6" zMax="1078.6" innerRadius="815.27" outerRadius="825.41" />
+        <Volume volumeID="17" layerID="4" geometry="barrel" geometryID="0" zMin="-1078.6" zMax="1078.6" innerRadius="1015.2" outerRadius="1025.35" />
+        <Volume volumeID="18" layerID="2" geometry="endcap" geometryID="1" zMin="1214.5" zMax="1225.5" innerRadius="755.21" outerRadius="1017.2" />
+        <Volume volumeID="18" layerID="4" geometry="endcap" geometryID="1" zMin="1494.5" zMax="1505.5" innerRadius="755.21" outerRadius="1017.1" />
+        <Volume volumeID="18" layerID="6" geometry="endcap" geometryID="1" zMin="1794.5" zMax="1805.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume volumeID="18" layerID="8" geometry="endcap" geometryID="1" zMin="2144.5" zMax="2155.5" innerRadius="755.21" outerRadius="1016.14" />
+        <Volume volumeID="18" layerID="10" geometry="endcap" geometryID="1" zMin="2544.5" zMax="2555.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume volumeID="18" layerID="12" geometry="endcap" geometryID="1" zMin="2944.5" zMax="2955.5" innerRadius="755.2" outerRadius="1016.11" />
+    </Volumes>
+</Detector>

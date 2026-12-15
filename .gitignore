@@ -4,3 +4,9 @@ build/
 *.a
 *.out
 .DS_Store
+
+# Generated simulation outputs
+*.root
+*.log
+plots/
+.~lock.*
