@@ -1,59 +1,155 @@
 <?xml version='1.0' encoding='utf-8'?>
-<Detector name="TrackML-Geant4-Detector" units="mm">
+<Detector name="TrackML-Geant4-Detector" units="mm" detectorType="Tracker">
     <World xHalf="3000" yHalf="3000" zHalf="3500" />
     <Materials>
         <Material name="Silicon" geant4="G4_Si" />
-        <Material name="Carbon" geant4="G4_C" thickness="2.0" />
-        <Material name="FR4" density="1.85" thickness="2.0" />
+        <Material name="Carbon" geant4="G4_C" />
+        <Material name="FR4" density="1.85" />
     </Materials>
     <Volumes>
-        <Volume volumeID="7" layerID="2" geometry="endcap" geometryID="1" zMin="-1502.5" zMax="-1497.5" innerRadius="38.64" outerRadius="175.91" />
-        <Volume volumeID="7" layerID="4" geometry="endcap" geometryID="1" zMin="-1302.5" zMax="-1297.5" innerRadius="30.5" outerRadius="175.57" />
-        <Volume volumeID="7" layerID="6" geometry="endcap" geometryID="1" zMin="-1102.5" zMax="-1097.5" innerRadius="30.45" outerRadius="176.0" />
-        <Volume volumeID="7" layerID="8" geometry="endcap" geometryID="1" zMin="-962.5" zMax="-957.5" innerRadius="30.7" outerRadius="175.97" />
-        <Volume volumeID="7" layerID="10" geometry="endcap" geometryID="1" zMin="-822.5" zMax="-817.5" innerRadius="30.13" outerRadius="175.91" />
-        <Volume volumeID="7" layerID="12" geometry="endcap" geometryID="1" zMin="-702.5" zMax="-697.5" innerRadius="30.26" outerRadius="176.0" />
-        <Volume volumeID="7" layerID="14" geometry="endcap" geometryID="1" zMin="-602.5" zMax="-597.5" innerRadius="30.19" outerRadius="175.98" />
-        <Volume volumeID="8" layerID="2" geometry="barrel" geometryID="0" zMin="-489.83" zMax="489.43" innerRadius="31.44" outerRadius="34.42" />
-        <Volume volumeID="8" layerID="4" geometry="barrel" geometryID="0" zMin="-490.47" zMax="490.78" innerRadius="71.07" outerRadius="73.88" />
-        <Volume volumeID="8" layerID="6" geometry="barrel" geometryID="0" zMin="-490.53" zMax="490.69" innerRadius="114.88" outerRadius="117.71" />
-        <Volume volumeID="8" layerID="8" geometry="barrel" geometryID="0" zMin="-490.78" zMax="490.68" innerRadius="170.78" outerRadius="173.61" />
-        <Volume volumeID="9" layerID="2" geometry="endcap" geometryID="1" zMin="597.5" zMax="602.5" innerRadius="30.21" outerRadius="175.95" />
-        <Volume volumeID="9" layerID="4" geometry="endcap" geometryID="1" zMin="697.5" zMax="702.5" innerRadius="30.21" outerRadius="175.88" />
-        <Volume volumeID="9" layerID="6" geometry="endcap" geometryID="1" zMin="817.5" zMax="822.5" innerRadius="30.24" outerRadius="175.71" />
-        <Volume volumeID="9" layerID="8" geometry="endcap" geometryID="1" zMin="957.5" zMax="962.5" innerRadius="30.6" outerRadius="175.78" />
-        <Volume volumeID="9" layerID="10" geometry="endcap" geometryID="1" zMin="1097.5" zMax="1102.5" innerRadius="32.48" outerRadius="175.8" />
-        <Volume volumeID="9" layerID="12" geometry="endcap" geometryID="1" zMin="1297.5" zMax="1302.5" innerRadius="31.13" outerRadius="176.0" />
-        <Volume volumeID="9" layerID="14" geometry="endcap" geometryID="1" zMin="1497.5" zMax="1502.5" innerRadius="31.27" outerRadius="175.9" />
-        <Volume volumeID="12" layerID="2" geometry="endcap" geometryID="1" zMin="-2954.5" zMax="-2945.5" innerRadius="240.63" outerRadius="700.45" />
-        <Volume volumeID="12" layerID="4" geometry="endcap" geometryID="1" zMin="-2554.5" zMax="-2545.5" innerRadius="240.63" outerRadius="700.49" />
-        <Volume volumeID="12" layerID="6" geometry="endcap" geometryID="1" zMin="-2154.5" zMax="-2145.5" innerRadius="240.61" outerRadius="700.16" />
-        <Volume volumeID="12" layerID="8" geometry="endcap" geometryID="1" zMin="-1804.5" zMax="-1795.5" innerRadius="240.61" outerRadius="699.4" />
-        <Volume volumeID="12" layerID="10" geometry="endcap" geometryID="1" zMin="-1504.5" zMax="-1495.5" innerRadius="240.84" outerRadius="700.04" />
-        <Volume volumeID="12" layerID="12" geometry="endcap" geometryID="1" zMin="-1224.5" zMax="-1215.5" innerRadius="240.6" outerRadius="699.41" />
-        <Volume volumeID="13" layerID="2" geometry="barrel" geometryID="0" zMin="-1081.0" zMax="1082.8" innerRadius="256.02" outerRadius="266.13" />
-        <Volume volumeID="13" layerID="4" geometry="barrel" geometryID="0" zMin="-1083.4" zMax="1083.4" innerRadius="355.71" outerRadius="365.84" />
-        <Volume volumeID="13" layerID="6" geometry="barrel" geometryID="0" zMin="-1083.4" zMax="1083.4" innerRadius="495.48" outerRadius="505.63" />
-        <Volume volumeID="13" layerID="8" geometry="barrel" geometryID="0" zMin="-1083.4" zMax="1081.0" innerRadius="655.35" outerRadius="665.5" />
-        <Volume volumeID="14" layerID="2" geometry="endcap" geometryID="1" zMin="1215.5" zMax="1224.5" innerRadius="240.61" outerRadius="699.48" />
-        <Volume volumeID="14" layerID="4" geometry="endcap" geometryID="1" zMin="1495.5" zMax="1504.5" innerRadius="240.62" outerRadius="700.36" />
-        <Volume volumeID="14" layerID="6" geometry="endcap" geometryID="1" zMin="1795.5" zMax="1804.5" innerRadius="240.6" outerRadius="699.57" />
-        <Volume volumeID="14" layerID="8" geometry="endcap" geometryID="1" zMin="2145.5" zMax="2154.5" innerRadius="240.6" outerRadius="699.46" />
-        <Volume volumeID="14" layerID="10" geometry="endcap" geometryID="1" zMin="2545.5" zMax="2554.5" innerRadius="240.6" outerRadius="700.44" />
-        <Volume volumeID="14" layerID="12" geometry="endcap" geometryID="1" zMin="2945.5" zMax="2954.5" innerRadius="240.61" outerRadius="699.73" />
-        <Volume volumeID="16" layerID="2" geometry="endcap" geometryID="1" zMin="-2955.5" zMax="-2944.5" innerRadius="755.2" outerRadius="1016.24" />
-        <Volume volumeID="16" layerID="4" geometry="endcap" geometryID="1" zMin="-2555.5" zMax="-2544.5" innerRadius="755.2" outerRadius="1016.83" />
-        <Volume volumeID="16" layerID="6" geometry="endcap" geometryID="1" zMin="-2155.5" zMax="-2144.5" innerRadius="755.31" outerRadius="1016.54" />
-        <Volume volumeID="16" layerID="8" geometry="endcap" geometryID="1" zMin="-1805.5" zMax="-1794.5" innerRadius="755.2" outerRadius="1017.27" />
-        <Volume volumeID="16" layerID="10" geometry="endcap" geometryID="1" zMin="-1505.5" zMax="-1494.5" innerRadius="755.2" outerRadius="1015.95" />
-        <Volume volumeID="16" layerID="12" geometry="endcap" geometryID="1" zMin="-1225.5" zMax="-1214.5" innerRadius="755.2" outerRadius="1017.26" />
-        <Volume volumeID="17" layerID="2" geometry="barrel" geometryID="0" zMin="-1078.6" zMax="1078.6" innerRadius="815.27" outerRadius="825.41" />
-        <Volume volumeID="17" layerID="4" geometry="barrel" geometryID="0" zMin="-1078.6" zMax="1078.6" innerRadius="1015.2" outerRadius="1025.35" />
-        <Volume volumeID="18" layerID="2" geometry="endcap" geometryID="1" zMin="1214.5" zMax="1225.5" innerRadius="755.21" outerRadius="1017.2" />
-        <Volume volumeID="18" layerID="4" geometry="endcap" geometryID="1" zMin="1494.5" zMax="1505.5" innerRadius="755.21" outerRadius="1017.1" />
-        <Volume volumeID="18" layerID="6" geometry="endcap" geometryID="1" zMin="1794.5" zMax="1805.5" innerRadius="755.2" outerRadius="1017.29" />
-        <Volume volumeID="18" layerID="8" geometry="endcap" geometryID="1" zMin="2144.5" zMax="2155.5" innerRadius="755.21" outerRadius="1016.14" />
-        <Volume volumeID="18" layerID="10" geometry="endcap" geometryID="1" zMin="2544.5" zMax="2555.5" innerRadius="755.2" outerRadius="1017.29" />
-        <Volume volumeID="18" layerID="12" geometry="endcap" geometryID="1" zMin="2944.5" zMax="2955.5" innerRadius="755.2" outerRadius="1016.11" />
+        <Volume blockID="0" volumeID="7" layerID="2" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1502.5" zMax="-1497.5" innerRadius="38.64" outerRadius="175.91" />
+        <Volume blockID="48" volumeID="7" layerID="2" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1504.5" zMax="-1502.5" innerRadius="38.64" outerRadius="175.91" />
+        <Volume blockID="49" volumeID="7" layerID="2" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1497.5" zMax="-1495.5" innerRadius="38.64" outerRadius="175.91" />
+        <Volume blockID="1" volumeID="7" layerID="4" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1302.5" zMax="-1297.5" innerRadius="30.5" outerRadius="175.57" />
+        <Volume blockID="50" volumeID="7" layerID="4" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1304.5" zMax="-1302.5" innerRadius="30.5" outerRadius="175.57" />
+        <Volume blockID="51" volumeID="7" layerID="4" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1297.5" zMax="-1295.5" innerRadius="30.5" outerRadius="175.57" />
+        <Volume blockID="2" volumeID="7" layerID="6" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1102.5" zMax="-1097.5" innerRadius="30.45" outerRadius="176.0" />
+        <Volume blockID="52" volumeID="7" layerID="6" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1104.5" zMax="-1102.5" innerRadius="30.45" outerRadius="176.0" />
+        <Volume blockID="53" volumeID="7" layerID="6" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1097.5" zMax="-1095.5" innerRadius="30.45" outerRadius="176.0" />
+        <Volume blockID="3" volumeID="7" layerID="8" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-962.5" zMax="-957.5" innerRadius="30.7" outerRadius="175.97" />
+        <Volume blockID="54" volumeID="7" layerID="8" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-964.5" zMax="-962.5" innerRadius="30.7" outerRadius="175.97" />
+        <Volume blockID="55" volumeID="7" layerID="8" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-957.5" zMax="-955.5" innerRadius="30.7" outerRadius="175.97" />
+        <Volume blockID="4" volumeID="7" layerID="10" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-822.5" zMax="-817.5" innerRadius="30.13" outerRadius="175.91" />
+        <Volume blockID="56" volumeID="7" layerID="10" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-824.5" zMax="-822.5" innerRadius="30.13" outerRadius="175.91" />
+        <Volume blockID="57" volumeID="7" layerID="10" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-817.5" zMax="-815.5" innerRadius="30.13" outerRadius="175.91" />
+        <Volume blockID="5" volumeID="7" layerID="12" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-702.5" zMax="-697.5" innerRadius="30.26" outerRadius="176.0" />
+        <Volume blockID="58" volumeID="7" layerID="12" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-704.5" zMax="-702.5" innerRadius="30.26" outerRadius="176.0" />
+        <Volume blockID="59" volumeID="7" layerID="12" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-697.5" zMax="-695.5" innerRadius="30.26" outerRadius="176.0" />
+        <Volume blockID="6" volumeID="7" layerID="14" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-602.5" zMax="-597.5" innerRadius="30.19" outerRadius="175.98" />
+        <Volume blockID="60" volumeID="7" layerID="14" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-604.5" zMax="-602.5" innerRadius="30.19" outerRadius="175.98" />
+        <Volume blockID="61" volumeID="7" layerID="14" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-597.5" zMax="-595.5" innerRadius="30.19" outerRadius="175.98" />
+        <Volume blockID="7" volumeID="8" layerID="2" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-489.83" zMax="489.43" innerRadius="31.44" outerRadius="34.42" />
+        <Volume blockID="62" volumeID="8" layerID="2" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-489.83" zMax="489.43" innerRadius="29.44" outerRadius="31.44" />
+        <Volume blockID="63" volumeID="8" layerID="2" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-489.83" zMax="489.43" innerRadius="34.42" outerRadius="36.42" />
+        <Volume blockID="8" volumeID="8" layerID="4" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-490.47" zMax="490.78" innerRadius="71.07" outerRadius="73.88" />
+        <Volume blockID="64" volumeID="8" layerID="4" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-490.47" zMax="490.78" innerRadius="69.07" outerRadius="71.07" />
+        <Volume blockID="65" volumeID="8" layerID="4" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-490.47" zMax="490.78" innerRadius="73.88" outerRadius="75.88" />
+        <Volume blockID="9" volumeID="8" layerID="6" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-490.53" zMax="490.69" innerRadius="114.88" outerRadius="117.71" />
+        <Volume blockID="66" volumeID="8" layerID="6" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-490.53" zMax="490.69" innerRadius="112.88" outerRadius="114.88" />
+        <Volume blockID="67" volumeID="8" layerID="6" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-490.53" zMax="490.69" innerRadius="117.71" outerRadius="119.71" />
+        <Volume blockID="10" volumeID="8" layerID="8" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-490.78" zMax="490.68" innerRadius="170.78" outerRadius="173.61" />
+        <Volume blockID="68" volumeID="8" layerID="8" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-490.78" zMax="490.68" innerRadius="168.78" outerRadius="170.78" />
+        <Volume blockID="69" volumeID="8" layerID="8" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-490.78" zMax="490.68" innerRadius="173.61" outerRadius="175.61" />
+        <Volume blockID="11" volumeID="9" layerID="2" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="597.5" zMax="602.5" innerRadius="30.21" outerRadius="175.95" />
+        <Volume blockID="70" volumeID="9" layerID="2" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="595.5" zMax="597.5" innerRadius="30.21" outerRadius="175.95" />
+        <Volume blockID="71" volumeID="9" layerID="2" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="602.5" zMax="604.5" innerRadius="30.21" outerRadius="175.95" />
+        <Volume blockID="12" volumeID="9" layerID="4" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="697.5" zMax="702.5" innerRadius="30.21" outerRadius="175.88" />
+        <Volume blockID="72" volumeID="9" layerID="4" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="695.5" zMax="697.5" innerRadius="30.21" outerRadius="175.88" />
+        <Volume blockID="73" volumeID="9" layerID="4" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="702.5" zMax="704.5" innerRadius="30.21" outerRadius="175.88" />
+        <Volume blockID="13" volumeID="9" layerID="6" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="817.5" zMax="822.5" innerRadius="30.24" outerRadius="175.71" />
+        <Volume blockID="74" volumeID="9" layerID="6" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="815.5" zMax="817.5" innerRadius="30.24" outerRadius="175.71" />
+        <Volume blockID="75" volumeID="9" layerID="6" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="822.5" zMax="824.5" innerRadius="30.24" outerRadius="175.71" />
+        <Volume blockID="14" volumeID="9" layerID="8" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="957.5" zMax="962.5" innerRadius="30.6" outerRadius="175.78" />
+        <Volume blockID="76" volumeID="9" layerID="8" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="955.5" zMax="957.5" innerRadius="30.6" outerRadius="175.78" />
+        <Volume blockID="77" volumeID="9" layerID="8" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="962.5" zMax="964.5" innerRadius="30.6" outerRadius="175.78" />
+        <Volume blockID="15" volumeID="9" layerID="10" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1097.5" zMax="1102.5" innerRadius="32.48" outerRadius="175.8" />
+        <Volume blockID="78" volumeID="9" layerID="10" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1095.5" zMax="1097.5" innerRadius="32.48" outerRadius="175.8" />
+        <Volume blockID="79" volumeID="9" layerID="10" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1102.5" zMax="1104.5" innerRadius="32.48" outerRadius="175.8" />
+        <Volume blockID="16" volumeID="9" layerID="12" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1297.5" zMax="1302.5" innerRadius="31.13" outerRadius="176.0" />
+        <Volume blockID="80" volumeID="9" layerID="12" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1295.5" zMax="1297.5" innerRadius="31.13" outerRadius="176.0" />
+        <Volume blockID="81" volumeID="9" layerID="12" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1302.5" zMax="1304.5" innerRadius="31.13" outerRadius="176.0" />
+        <Volume blockID="17" volumeID="9" layerID="14" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1497.5" zMax="1502.5" innerRadius="31.27" outerRadius="175.9" />
+        <Volume blockID="82" volumeID="9" layerID="14" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1495.5" zMax="1497.5" innerRadius="31.27" outerRadius="175.9" />
+        <Volume blockID="83" volumeID="9" layerID="14" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1502.5" zMax="1504.5" innerRadius="31.27" outerRadius="175.9" />
+        <Volume blockID="18" volumeID="12" layerID="2" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-2954.5" zMax="-2945.5" innerRadius="240.63" outerRadius="700.45" />
+        <Volume blockID="84" volumeID="12" layerID="2" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-2956.5" zMax="-2954.5" innerRadius="240.63" outerRadius="700.45" />
+        <Volume blockID="85" volumeID="12" layerID="2" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-2945.5" zMax="-2943.5" innerRadius="240.63" outerRadius="700.45" />
+        <Volume blockID="19" volumeID="12" layerID="4" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-2554.5" zMax="-2545.5" innerRadius="240.63" outerRadius="700.49" />
+        <Volume blockID="86" volumeID="12" layerID="4" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-2556.5" zMax="-2554.5" innerRadius="240.63" outerRadius="700.49" />
+        <Volume blockID="87" volumeID="12" layerID="4" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-2545.5" zMax="-2543.5" innerRadius="240.63" outerRadius="700.49" />
+        <Volume blockID="20" volumeID="12" layerID="6" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-2154.5" zMax="-2145.5" innerRadius="240.61" outerRadius="700.16" />
+        <Volume blockID="88" volumeID="12" layerID="6" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-2156.5" zMax="-2154.5" innerRadius="240.61" outerRadius="700.16" />
+        <Volume blockID="89" volumeID="12" layerID="6" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-2145.5" zMax="-2143.5" innerRadius="240.61" outerRadius="700.16" />
+        <Volume blockID="21" volumeID="12" layerID="8" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1804.5" zMax="-1795.5" innerRadius="240.61" outerRadius="699.4" />
+        <Volume blockID="90" volumeID="12" layerID="8" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1806.5" zMax="-1804.5" innerRadius="240.61" outerRadius="699.4" />
+        <Volume blockID="91" volumeID="12" layerID="8" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1795.5" zMax="-1793.5" innerRadius="240.61" outerRadius="699.4" />
+        <Volume blockID="22" volumeID="12" layerID="10" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1504.5" zMax="-1495.5" innerRadius="240.84" outerRadius="700.04" />
+        <Volume blockID="92" volumeID="12" layerID="10" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1506.5" zMax="-1504.5" innerRadius="240.84" outerRadius="700.04" />
+        <Volume blockID="93" volumeID="12" layerID="10" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1495.5" zMax="-1493.5" innerRadius="240.84" outerRadius="700.04" />
+        <Volume blockID="23" volumeID="12" layerID="12" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1224.5" zMax="-1215.5" innerRadius="240.6" outerRadius="699.41" />
+        <Volume blockID="94" volumeID="12" layerID="12" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1226.5" zMax="-1224.5" innerRadius="240.6" outerRadius="699.41" />
+        <Volume blockID="95" volumeID="12" layerID="12" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1215.5" zMax="-1213.5" innerRadius="240.6" outerRadius="699.41" />
+        <Volume blockID="24" volumeID="13" layerID="2" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-1081.0" zMax="1082.8" innerRadius="256.02" outerRadius="266.13" />
+        <Volume blockID="96" volumeID="13" layerID="2" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1081.0" zMax="1082.8" innerRadius="254.02" outerRadius="256.02" />
+        <Volume blockID="97" volumeID="13" layerID="2" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-1081.0" zMax="1082.8" innerRadius="266.13" outerRadius="268.13" />
+        <Volume blockID="25" volumeID="13" layerID="4" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-1083.4" zMax="1083.4" innerRadius="355.71" outerRadius="365.84" />
+        <Volume blockID="98" volumeID="13" layerID="4" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1083.4" zMax="1083.4" innerRadius="353.71" outerRadius="355.71" />
+        <Volume blockID="99" volumeID="13" layerID="4" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-1083.4" zMax="1083.4" innerRadius="365.84" outerRadius="367.84" />
+        <Volume blockID="26" volumeID="13" layerID="6" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-1083.4" zMax="1083.4" innerRadius="495.48" outerRadius="505.63" />
+        <Volume blockID="100" volumeID="13" layerID="6" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1083.4" zMax="1083.4" innerRadius="493.48" outerRadius="495.48" />
+        <Volume blockID="101" volumeID="13" layerID="6" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-1083.4" zMax="1083.4" innerRadius="505.63" outerRadius="507.63" />
+        <Volume blockID="27" volumeID="13" layerID="8" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-1083.4" zMax="1081.0" innerRadius="655.35" outerRadius="665.5" />
+        <Volume blockID="102" volumeID="13" layerID="8" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1083.4" zMax="1081.0" innerRadius="653.35" outerRadius="655.35" />
+        <Volume blockID="103" volumeID="13" layerID="8" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-1083.4" zMax="1081.0" innerRadius="665.5" outerRadius="667.5" />
+        <Volume blockID="28" volumeID="14" layerID="2" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1215.5" zMax="1224.5" innerRadius="240.61" outerRadius="699.48" />
+        <Volume blockID="104" volumeID="14" layerID="2" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1213.5" zMax="1215.5" innerRadius="240.61" outerRadius="699.48" />
+        <Volume blockID="105" volumeID="14" layerID="2" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1224.5" zMax="1226.5" innerRadius="240.61" outerRadius="699.48" />
+        <Volume blockID="29" volumeID="14" layerID="4" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1495.5" zMax="1504.5" innerRadius="240.62" outerRadius="700.36" />
+        <Volume blockID="106" volumeID="14" layerID="4" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1493.5" zMax="1495.5" innerRadius="240.62" outerRadius="700.36" />
+        <Volume blockID="107" volumeID="14" layerID="4" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1504.5" zMax="1506.5" innerRadius="240.62" outerRadius="700.36" />
+        <Volume blockID="30" volumeID="14" layerID="6" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1795.5" zMax="1804.5" innerRadius="240.6" outerRadius="699.57" />
+        <Volume blockID="108" volumeID="14" layerID="6" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1793.5" zMax="1795.5" innerRadius="240.6" outerRadius="699.57" />
+        <Volume blockID="109" volumeID="14" layerID="6" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1804.5" zMax="1806.5" innerRadius="240.6" outerRadius="699.57" />
+        <Volume blockID="31" volumeID="14" layerID="8" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="2145.5" zMax="2154.5" innerRadius="240.6" outerRadius="699.46" />
+        <Volume blockID="110" volumeID="14" layerID="8" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="2143.5" zMax="2145.5" innerRadius="240.6" outerRadius="699.46" />
+        <Volume blockID="111" volumeID="14" layerID="8" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="2154.5" zMax="2156.5" innerRadius="240.6" outerRadius="699.46" />
+        <Volume blockID="32" volumeID="14" layerID="10" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="2545.5" zMax="2554.5" innerRadius="240.6" outerRadius="700.44" />
+        <Volume blockID="112" volumeID="14" layerID="10" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="2543.5" zMax="2545.5" innerRadius="240.6" outerRadius="700.44" />
+        <Volume blockID="113" volumeID="14" layerID="10" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="2554.5" zMax="2556.5" innerRadius="240.6" outerRadius="700.44" />
+        <Volume blockID="33" volumeID="14" layerID="12" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="2945.5" zMax="2954.5" innerRadius="240.61" outerRadius="699.73" />
+        <Volume blockID="114" volumeID="14" layerID="12" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="2943.5" zMax="2945.5" innerRadius="240.61" outerRadius="699.73" />
+        <Volume blockID="115" volumeID="14" layerID="12" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="2954.5" zMax="2956.5" innerRadius="240.61" outerRadius="699.73" />
+        <Volume blockID="34" volumeID="16" layerID="2" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-2955.5" zMax="-2944.5" innerRadius="755.2" outerRadius="1016.24" />
+        <Volume blockID="116" volumeID="16" layerID="2" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-2957.5" zMax="-2955.5" innerRadius="755.2" outerRadius="1016.24" />
+        <Volume blockID="117" volumeID="16" layerID="2" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-2944.5" zMax="-2942.5" innerRadius="755.2" outerRadius="1016.24" />
+        <Volume blockID="35" volumeID="16" layerID="4" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-2555.5" zMax="-2544.5" innerRadius="755.2" outerRadius="1016.83" />
+        <Volume blockID="118" volumeID="16" layerID="4" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-2557.5" zMax="-2555.5" innerRadius="755.2" outerRadius="1016.83" />
+        <Volume blockID="119" volumeID="16" layerID="4" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-2544.5" zMax="-2542.5" innerRadius="755.2" outerRadius="1016.83" />
+        <Volume blockID="36" volumeID="16" layerID="6" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-2155.5" zMax="-2144.5" innerRadius="755.31" outerRadius="1016.54" />
+        <Volume blockID="120" volumeID="16" layerID="6" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-2157.5" zMax="-2155.5" innerRadius="755.31" outerRadius="1016.54" />
+        <Volume blockID="121" volumeID="16" layerID="6" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-2144.5" zMax="-2142.5" innerRadius="755.31" outerRadius="1016.54" />
+        <Volume blockID="37" volumeID="16" layerID="8" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1805.5" zMax="-1794.5" innerRadius="755.2" outerRadius="1017.27" />
+        <Volume blockID="122" volumeID="16" layerID="8" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1807.5" zMax="-1805.5" innerRadius="755.2" outerRadius="1017.27" />
+        <Volume blockID="123" volumeID="16" layerID="8" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1794.5" zMax="-1792.5" innerRadius="755.2" outerRadius="1017.27" />
+        <Volume blockID="38" volumeID="16" layerID="10" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1505.5" zMax="-1494.5" innerRadius="755.2" outerRadius="1015.95" />
+        <Volume blockID="124" volumeID="16" layerID="10" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1507.5" zMax="-1505.5" innerRadius="755.2" outerRadius="1015.95" />
+        <Volume blockID="125" volumeID="16" layerID="10" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1494.5" zMax="-1492.5" innerRadius="755.2" outerRadius="1015.95" />
+        <Volume blockID="39" volumeID="16" layerID="12" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="-1225.5" zMax="-1214.5" innerRadius="755.2" outerRadius="1017.26" />
+        <Volume blockID="126" volumeID="16" layerID="12" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1227.5" zMax="-1225.5" innerRadius="755.2" outerRadius="1017.26" />
+        <Volume blockID="127" volumeID="16" layerID="12" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="-1214.5" zMax="-1212.5" innerRadius="755.2" outerRadius="1017.26" />
+        <Volume blockID="40" volumeID="17" layerID="2" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-1078.6" zMax="1078.6" innerRadius="815.27" outerRadius="825.41" />
+        <Volume blockID="128" volumeID="17" layerID="2" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1078.6" zMax="1078.6" innerRadius="813.27" outerRadius="815.27" />
+        <Volume blockID="129" volumeID="17" layerID="2" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-1078.6" zMax="1078.6" innerRadius="825.41" outerRadius="827.41" />
+        <Volume blockID="41" volumeID="17" layerID="4" geometry="barrel" geometryID="0" material="Silicon" type="active" enabled="1" visible="1" zMin="-1078.6" zMax="1078.6" innerRadius="1015.2" outerRadius="1025.35" />
+        <Volume blockID="130" volumeID="17" layerID="4" geometry="barrel" geometryID="0" material="Carbon" type="passive" enabled="1" visible="1" zMin="-1078.6" zMax="1078.6" innerRadius="1013.2" outerRadius="1015.2" />
+        <Volume blockID="131" volumeID="17" layerID="4" geometry="barrel" geometryID="0" material="FR4" type="passive" enabled="1" visible="1" zMin="-1078.6" zMax="1078.6" innerRadius="1025.35" outerRadius="1027.35" />
+        <Volume blockID="42" volumeID="18" layerID="2" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1214.5" zMax="1225.5" innerRadius="755.21" outerRadius="1017.2" />
+        <Volume blockID="132" volumeID="18" layerID="2" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1212.5" zMax="1214.5" innerRadius="755.21" outerRadius="1017.2" />
+        <Volume blockID="133" volumeID="18" layerID="2" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1225.5" zMax="1227.5" innerRadius="755.21" outerRadius="1017.2" />
+        <Volume blockID="43" volumeID="18" layerID="4" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1494.5" zMax="1505.5" innerRadius="755.21" outerRadius="1017.1" />
+        <Volume blockID="134" volumeID="18" layerID="4" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1492.5" zMax="1494.5" innerRadius="755.21" outerRadius="1017.1" />
+        <Volume blockID="135" volumeID="18" layerID="4" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1505.5" zMax="1507.5" innerRadius="755.21" outerRadius="1017.1" />
+        <Volume blockID="44" volumeID="18" layerID="6" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="1794.5" zMax="1805.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume blockID="136" volumeID="18" layerID="6" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="1792.5" zMax="1794.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume blockID="137" volumeID="18" layerID="6" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="1805.5" zMax="1807.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume blockID="45" volumeID="18" layerID="8" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="2144.5" zMax="2155.5" innerRadius="755.21" outerRadius="1016.14" />
+        <Volume blockID="138" volumeID="18" layerID="8" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="2142.5" zMax="2144.5" innerRadius="755.21" outerRadius="1016.14" />
+        <Volume blockID="139" volumeID="18" layerID="8" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="2155.5" zMax="2157.5" innerRadius="755.21" outerRadius="1016.14" />
+        <Volume blockID="46" volumeID="18" layerID="10" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="2544.5" zMax="2555.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume blockID="140" volumeID="18" layerID="10" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="2542.5" zMax="2544.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume blockID="141" volumeID="18" layerID="10" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="2555.5" zMax="2557.5" innerRadius="755.2" outerRadius="1017.29" />
+        <Volume blockID="47" volumeID="18" layerID="12" geometry="endcap" geometryID="1" material="Silicon" type="active" enabled="1" visible="1" zMin="2944.5" zMax="2955.5" innerRadius="755.2" outerRadius="1016.11" />
+        <Volume blockID="142" volumeID="18" layerID="12" geometry="endcap" geometryID="1" material="Carbon" type="passive" enabled="1" visible="1" zMin="2942.5" zMax="2944.5" innerRadius="755.2" outerRadius="1016.11" />
+        <Volume blockID="143" volumeID="18" layerID="12" geometry="endcap" geometryID="1" material="FR4" type="passive" enabled="1" visible="1" zMin="2955.5" zMax="2957.5" innerRadius="755.2" outerRadius="1016.11" />
     </Volumes>
 </Detector>
