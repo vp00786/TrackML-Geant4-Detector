@@ -6,7 +6,6 @@
 #include "G4StepPoint.hh"
 #include "G4VPhysicalVolume.hh"
 #include "G4LogicalVolume.hh"
-#include "G4Material.hh"
 
 SteppingAction::SteppingAction(RunAction* action)
     : runAction(action)
@@ -29,11 +28,9 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
     if (!volume)
         return;
 
-    // Only record energy deposited in silicon
-    auto material =
-        volume->GetLogicalVolume()->GetMaterial();
-
-    if (material->GetName() != "G4_Si")
+    // Only record energy deposited in XML blocks with type="active".
+    // DetectorConstruction assigns the Active_ prefix to those blocks.
+    if (volume->GetLogicalVolume()->GetName().find("Active_") != 0)
         return;
 
     // Record energy deposit

@@ -12,503 +12,305 @@
 #include "G4ios.hh"
 
 #include <tinyxml2.h>
-
-#include <iostream>
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include <cmath>
 
 using namespace tinyxml2;
 
 namespace {
 
-double getDouble(XMLElement* element, const char* attribute)
-{
-    double value;
-    if (element->QueryDoubleAttribute(attribute, &value) != XML_SUCCESS) {
-        throw std::runtime_error(
-            std::string("Missing or invalid XML attribute: ") + attribute
-        );
-    }
-    return value;
-}
-
-int getInt(XMLElement* element, const char* attribute)
-{
-    int value;
-    if (element->QueryIntAttribute(attribute, &value) != XML_SUCCESS) {
-        throw std::runtime_error(
-            std::string("Missing or invalid XML attribute: ") + attribute
-        );
-    }
-    return value;
-}
-
-std::string getString(XMLElement* element, const char* attribute)
+std::string getString(const XMLElement* element, const char* attribute)
 {
     const char* value = element->Attribute(attribute);
-
-    if (!value) {
-        throw std::runtime_error(
-            std::string("Missing XML attribute: ") + attribute
-        );
+    if (!value || !*value) {
+        throw std::runtime_error(std::string("Missing XML attribute: ") +
+                                 attribute + " at line " +
+                                 std::to_string(element->GetLineNum()));
     }
-
     return value;
+}
+
+double getDouble(const XMLElement* element, const char* attribute)
+{
+    const auto text = getString(element, attribute);
+    std::size_t consumed = 0;
+    double value;
+    try {
+        value = std::stod(text, &consumed);
+    } catch (const std::exception&) {
+        throw std::runtime_error(std::string("Invalid number: ") + attribute +
+                                 " at line " + std::to_string(element->GetLineNum()));
+    }
+    if (consumed != text.size() || !std::isfinite(value)) {
+        throw std::runtime_error(std::string("Invalid number: ") + attribute +
+                                 " at line " + std::to_string(element->GetLineNum()));
+    }
+    return value;
+}
+
+int getInt(const XMLElement* element, const char* attribute)
+{
+    const auto text = getString(element, attribute);
+    std::size_t consumed = 0;
+    int value;
+    try {
+        value = std::stoi(text, &consumed);
+    } catch (const std::exception&) {
+        throw std::runtime_error(std::string("Invalid integer: ") + attribute +
+                                 " at line " + std::to_string(element->GetLineNum()));
+    }
+    if (consumed != text.size()) {
+        throw std::runtime_error(std::string("Invalid integer: ") + attribute +
+                                 " at line " + std::to_string(element->GetLineNum()));
+    }
+    return value;
+}
+
+bool getFlag(const XMLElement* element, const char* attribute)
+{
+    const auto value = getString(element, attribute);
+    if (value != "0" && value != "1") {
+        throw std::runtime_error(std::string(attribute) + " must be 0 or 1 at line " +
+                                 std::to_string(element->GetLineNum()));
+    }
+    return value == "1";
 }
 
 struct DetectorVolume {
+    int blockID;
     int volumeID;
     int layerID;
     int geometryID;
+    std::string material;
+    bool active;
+    bool enabled;
+    bool visible;
     double zMin;
     double zMax;
     double innerRadius;
     double outerRadius;
 };
 
+struct MaterialConfig {
+    std::string geant4;
+    double density = 0.0;
+};
+
+bool overlaps(const DetectorVolume& a, const DetectorVolume& b)
+{
+    // All current blocks are coaxial G4Tubs. Touching boundaries are allowed.
+    constexpr double tolerance = 1e-7; // XML lengths are expressed in mm
+    return std::min(a.outerRadius, b.outerRadius) -
+               std::max(a.innerRadius, b.innerRadius) > tolerance &&
+           std::min(a.zMax, b.zMax) -
+               std::max(a.zMin, b.zMin) > tolerance;
 }
 
-// ------------------------------------------------------------
-// Detector construction
-// ------------------------------------------------------------
+}
 
 G4VPhysicalVolume* DetectorConstruction::Construct()
 {
-    G4cout << "\n========================================" << G4endl;
-    G4cout << " TRACKML DETECTOR CONSTRUCTION" << G4endl;
-    G4cout << " Loading configuration from XML" << G4endl;
-    G4cout << "========================================\n" << G4endl;
+    G4cout << "\n=== TRACKML DETECTOR: XML CONFIGURATION ===" << G4endl;
 
-    // --------------------------------------------------------
-    // 1. Read XML configuration
-    // --------------------------------------------------------
-
+    // 1. Read detector selection and dimensions.
     XMLDocument xml;
-
-    XMLError result = xml.LoadFile("config/detector.xml");
-
-    if (result != XML_SUCCESS) {
-        throw std::runtime_error(
-            "Cannot load config/detector.xml. Run the executable "
-            "from the project root directory."
-        );
+    if (xml.LoadFile("config/detector.xml") != XML_SUCCESS) {
+        throw std::runtime_error("Cannot load config/detector.xml.");
     }
 
-    XMLElement* detector = xml.FirstChildElement("Detector");
+    auto* detector = xml.FirstChildElement("Detector");
+    if (!detector)
+        throw std::runtime_error("Missing <Detector> element.");
 
-    if (!detector) {
-        throw std::runtime_error("Missing <Detector> XML element.");
+    const auto detectorType = getString(detector, "detectorType");
+    if (detectorType == "GCAP-CMS") {
+        throw std::runtime_error("GCAP-CMS is not configured. Supply its geometry before selecting it.");
+    }
+    if (detectorType != "Tracker")
+        throw std::runtime_error("Unknown detectorType: " + detectorType);
+
+    if (getString(detector, "units") != "mm")
+        throw std::runtime_error("Only mm length units are supported.");
+
+    auto* world = detector->FirstChildElement("World");
+    auto* materialsElement = detector->FirstChildElement("Materials");
+    auto* volumesElement = detector->FirstChildElement("Volumes");
+    if (!world || !materialsElement || !volumesElement) {
+        throw std::runtime_error("XML must contain World, Materials and Volumes.");
     }
 
-    XMLElement* worldElement = detector->FirstChildElement("World");
-    XMLElement* materialsElement = detector->FirstChildElement("Materials");
-    XMLElement* volumesElement = detector->FirstChildElement("Volumes");
+    const double worldX = getDouble(world, "xHalf");
+    const double worldY = getDouble(world, "yHalf");
+    const double worldZ = getDouble(world, "zHalf");
+    if (worldX <= 0 || worldY <= 0 || worldZ <= 0)
+        throw std::runtime_error("World half-lengths must be positive.");
 
-    if (!worldElement || !materialsElement || !volumesElement) {
-        throw std::runtime_error(
-            "XML must contain World, Materials and Volumes elements."
-        );
-    }
-
-    double worldX = getDouble(worldElement, "xHalf");
-    double worldY = getDouble(worldElement, "yHalf");
-    double worldZ = getDouble(worldElement, "zHalf");
-
-    if (worldX <= 0 || worldY <= 0 || worldZ <= 0) {
-        throw std::runtime_error("Invalid world dimensions.");
-    }
-
-    // --------------------------------------------------------
-    // 2. Read material configuration
-    // --------------------------------------------------------
-
-    double carbonThickness = 0.0;
-    double fr4Thickness = 0.0;
-    double fr4Density = 0.0;
-
-    for (XMLElement* material = materialsElement->FirstChildElement("Material");
-         material;
-         material = material->NextSiblingElement("Material")) {
-
-        std::string name = getString(material, "name");
-
-        if (name == "Carbon") {
-            carbonThickness =
-                getDouble(material, "thickness") * mm;
+    // 2. Read material definitions. FR4 retains the original composition.
+    std::map<std::string, MaterialConfig> materialConfigs;
+    for (auto* element = materialsElement->FirstChildElement("Material");
+         element; element = element->NextSiblingElement("Material")) {
+        const auto name = getString(element, "name");
+        MaterialConfig config;
+        if (name == "FR4") {
+            config.density = getDouble(element, "density");
+            if (config.density <= 0)
+                throw std::runtime_error("FR4 density must be positive.");
+        } else {
+            config.geant4 = getString(element, "geant4");
         }
-        else if (name == "FR4") {
-            fr4Thickness =
-                getDouble(material, "thickness") * mm;
-
-            fr4Density =
-                getDouble(material, "density") * g / cm3;
-        }
+        if (!materialConfigs.emplace(name, config).second)
+            throw std::runtime_error("Duplicate material: " + name);
     }
+    if (materialConfigs.empty())
+        throw std::runtime_error("No material definitions.");
 
-    if (carbonThickness <= 0 || fr4Thickness <= 0 || fr4Density <= 0) {
-        throw std::runtime_error("Invalid material configuration in XML.");
-    }
-
-    // --------------------------------------------------------
-    // 3. Read and validate detector volumes
-    // --------------------------------------------------------
-
+    // 3. Validate all XML rows. Disabled rows remain valid configuration data.
     std::vector<DetectorVolume> volumes;
-
-    for (XMLElement* volume = volumesElement->FirstChildElement("Volume");
-         volume;
-         volume = volume->NextSiblingElement("Volume")) {
-
+    std::set<int> blockIDs;
+    for (auto* element = volumesElement->FirstChildElement("Volume");
+         element; element = element->NextSiblingElement("Volume")) {
         DetectorVolume v;
+        v.blockID = getInt(element, "blockID");
+        v.volumeID = getInt(element, "volumeID");
+        v.layerID = getInt(element, "layerID");
+        v.geometryID = getInt(element, "geometryID");
+        const auto geometry = getString(element, "geometry");
+        v.material = getString(element, "material");
+        const auto type = getString(element, "type");
+        v.enabled = getFlag(element, "enabled");
+        v.visible = getFlag(element, "visible");
+        v.zMin = getDouble(element, "zMin");
+        v.zMax = getDouble(element, "zMax");
+        v.innerRadius = getDouble(element, "innerRadius");
+        v.outerRadius = getDouble(element, "outerRadius");
 
-        v.volumeID = getInt(volume, "volumeID");
-        v.layerID = getInt(volume, "layerID");
-        v.geometryID = getInt(volume, "geometryID");
-
-        std::string geometry = getString(volume, "geometry");
-
-        v.zMin = getDouble(volume, "zMin") * mm;
-        v.zMax = getDouble(volume, "zMax") * mm;
-
-        v.innerRadius = getDouble(volume, "innerRadius") * mm;
-        v.outerRadius = getDouble(volume, "outerRadius") * mm;
-
-        if (geometry == "barrel" && v.geometryID != 0) {
-            throw std::runtime_error("Barrel geometryID must be 0.");
-        }
-
-        if (geometry == "endcap" && v.geometryID != 1) {
-            throw std::runtime_error("Endcap geometryID must be 1.");
-        }
-
-        if (geometry != "barrel" && geometry != "endcap") {
-            throw std::runtime_error("Unknown detector geometry: " + geometry);
-        }
-
-        if (v.zMax <= v.zMin) {
-            throw std::runtime_error("Invalid Z dimensions in detector XML.");
-        }
-
-        if (v.innerRadius <= 0 || v.outerRadius <= v.innerRadius) {
-            throw std::runtime_error("Invalid radial dimensions in detector XML.");
-        }
-
-        if (v.geometryID == 0 && v.innerRadius <= carbonThickness) {
-            throw std::runtime_error(
-                "Barrel inner radius is too small for the Carbon layer."
-            );
-        }
-
-        if (v.outerRadius + fr4Thickness >= std::min(worldX, worldY)) {
-            throw std::runtime_error("Detector exceeds world radial dimensions.");
-        }
-
-        if (v.zMin - carbonThickness <= -worldZ ||
-            v.zMax + fr4Thickness >= worldZ) {
-            throw std::runtime_error("Detector exceeds world Z dimensions.");
-        }
-
+        const auto label = "Block " + std::to_string(v.blockID) + ": ";
+        if (v.blockID < 0 || v.volumeID < 0 || v.layerID < 0)
+            throw std::runtime_error(label + "IDs must be non-negative.");
+        if (!blockIDs.insert(v.blockID).second)
+            throw std::runtime_error(label + "duplicate blockID.");
+        if (!((geometry == "barrel" && v.geometryID == 0) ||
+              (geometry == "endcap" && v.geometryID == 1)))
+            throw std::runtime_error(label + "invalid geometry / geometryID.");
+        if (type != "active" && type != "passive")
+            throw std::runtime_error(label + "type must be active or passive.");
+        v.active = type == "active";
+        if (!materialConfigs.count(v.material))
+            throw std::runtime_error(label + "undefined material " + v.material);
+        if (v.innerRadius < 0 || v.outerRadius <= v.innerRadius)
+            throw std::runtime_error(label + "invalid radial dimensions.");
+        if (v.zMax <= v.zMin)
+            throw std::runtime_error(label + "zMax must be greater than zMin.");
+        if (v.outerRadius >= std::min(worldX, worldY) ||
+            v.zMin <= -worldZ || v.zMax >= worldZ)
+            throw std::runtime_error(label + "block exceeds world dimensions.");
         volumes.push_back(v);
     }
+    if (volumes.empty())
+        throw std::runtime_error("No Volume rows in XML.");
 
-    if (volumes.size() != 48) {
-        throw std::runtime_error(
-            "Expected 48 detector records, found " +
-            std::to_string(volumes.size())
-        );
+    // Check overlaps for enabled blocks only, before constructing the detector.
+    for (std::size_t i = 0; i < volumes.size(); ++i) {
+        if (!volumes[i].enabled)
+            continue;
+        for (std::size_t j = i + 1; j < volumes.size(); ++j) {
+            if (volumes[j].enabled && overlaps(volumes[i], volumes[j])) {
+                throw std::runtime_error("Overlapping blockIDs: " +
+                    std::to_string(volumes[i].blockID) + " and " +
+                    std::to_string(volumes[j].blockID));
+            }
+        }
     }
 
-    G4cout << "XML loaded successfully." << G4endl;
-    G4cout << "Validated detector records: "
-           << volumes.size() << G4endl;
-
-    // --------------------------------------------------------
-    // 4. Create materials
-    // --------------------------------------------------------
-
-    auto nist = G4NistManager::Instance();
-
-    G4Material* air =
-        nist->FindOrBuildMaterial("G4_AIR");
-
-    G4Material* silicon =
-        nist->FindOrBuildMaterial("G4_Si");
-
-    G4Material* carbon =
-        nist->FindOrBuildMaterial("G4_C");
-
-    G4Material* silica =
-        nist->FindOrBuildMaterial("G4_SILICON_DIOXIDE");
-
-    G4Material* polyethylene =
-        nist->FindOrBuildMaterial("G4_POLYETHYLENE");
-
-    G4Material* fr4 = G4Material::GetMaterial("FR4", false);
-
-    if (!fr4) {
-        fr4 = new G4Material("FR4", fr4Density, 2);
-        fr4->AddMaterial(silica, 0.60);
-        fr4->AddMaterial(polyethylene, 0.40);
+    // Resolve all configured materials before creating geometry.
+    auto* nist = G4NistManager::Instance();
+    std::map<std::string, G4Material*> materials;
+    for (const auto& entry : materialConfigs) {
+        const auto& name = entry.first;
+        const auto& config = entry.second;
+        G4Material* material = nullptr;
+        if (name == "FR4") {
+            material = G4Material::GetMaterial("FR4", false);
+            const double density = config.density * g / cm3;
+            if (material && std::abs(material->GetDensity() - density) > 1e-9 * g / cm3) {
+                throw std::runtime_error("FR4 density changed; restart the simulation.");
+            }
+            if (!material) {
+                auto* silica = nist->FindOrBuildMaterial("G4_SILICON_DIOXIDE");
+                auto* polyethylene = nist->FindOrBuildMaterial("G4_POLYETHYLENE");
+                material = new G4Material("FR4", density, 2);
+                material->AddMaterial(silica, 0.60);
+                material->AddMaterial(polyethylene, 0.40);
+            }
+        } else {
+            material = nist->FindOrBuildMaterial(config.geant4);
+        }
+        if (!material)
+            throw std::runtime_error("Unknown Geant4 material for " + name);
+        materials.emplace(name, material);
     }
+    G4cout << "XML validation: SUCCESS (" << volumes.size() << " blocks)" << G4endl;
 
-    // --------------------------------------------------------
-    // 5. Create world
-    // --------------------------------------------------------
+    // 4. Construct the world.
+    auto* air = nist->FindOrBuildMaterial("G4_AIR");
+    auto* worldSolid = new G4Box("WorldSolid", worldX * mm, worldY * mm, worldZ * mm);
+    auto* worldLogical = new G4LogicalVolume(worldSolid, air, "WorldLogical");
+    auto* worldPhysical = new G4PVPlacement(nullptr, G4ThreeVector(),
+        worldLogical, "World", nullptr, false, 0, true);
 
-    auto worldSolid = new G4Box(
-        "WorldSolid",
-        worldX * mm,
-        worldY * mm,
-        worldZ * mm
-    );
-
-    auto worldLogical = new G4LogicalVolume(
-        worldSolid,
-        air,
-        "WorldLogical"
-    );
-
-    auto worldPhysical = new G4PVPlacement(
-        nullptr,
-        G4ThreeVector(),
-        worldLogical,
-        "World",
-        nullptr,
-        false,
-        0,
-        true
-    );
-
-    // --------------------------------------------------------
-    // 6. Visualisation attributes
-    // --------------------------------------------------------
-
-    auto siliconVis = new G4VisAttributes(
-        G4Colour(0.1, 0.3, 1.0)
-    );
-
-    auto carbonVis = new G4VisAttributes(
-        G4Colour(0.5, 0.5, 0.5)
-    );
-
-    auto fr4Vis = new G4VisAttributes(
-        G4Colour(0.1, 0.8, 0.2)
-    );
-
-    siliconVis->SetVisibility(true);
-    carbonVis->SetVisibility(true);
-    fr4Vis->SetVisibility(true);
-
-    // --------------------------------------------------------
-    // 7. Construct detector geometry
-    // --------------------------------------------------------
-
-    int siliconCount = 0;
-    int carbonCount = 0;
-    int fr4Count = 0;
-
+    // 5. Construct exactly one physical component per enabled XML row.
+    int activeCount = 0;
+    int passiveCount = 0;
+    int disabledCount = 0;
+    int hiddenCount = 0;
     for (const auto& v : volumes) {
-
-        double halfZ = (v.zMax - v.zMin) / 2.0;
-        double zCenter = (v.zMax + v.zMin) / 2.0;
-
-        auto siliconSolid = new G4Tubs(
-            "SiliconSolid",
-            v.innerRadius,
-            v.outerRadius,
-            halfZ,
-            0.0,
-            360.0 * deg
-        );
-
-        auto siliconLogical = new G4LogicalVolume(
-            siliconSolid,
-            silicon,
-            "SiliconLogical"
-        );
-
-        siliconLogical->SetVisAttributes(siliconVis);
-
-        new G4PVPlacement(
-            nullptr,
-            G4ThreeVector(0, 0, zCenter),
-            siliconLogical,
-            "Silicon",
-            worldLogical,
-            false,
-            siliconCount,
-            true
-        );
-
-        siliconCount++;
-
-        // ----------------------------------------------------
-        // Barrel: Carbon and FR4 layers are radial
-        // ----------------------------------------------------
-
-        if (v.geometryID == 0) {
-
-            // Carbon layer inside Silicon
-            auto carbonSolid = new G4Tubs(
-                "CarbonSolid",
-                v.innerRadius - carbonThickness,
-                v.innerRadius,
-                halfZ,
-                0.0,
-                360.0 * deg
-            );
-
-            auto carbonLogical = new G4LogicalVolume(
-                carbonSolid,
-                carbon,
-                "CarbonLogical"
-            );
-
-            carbonLogical->SetVisAttributes(carbonVis);
-
-            new G4PVPlacement(
-                nullptr,
-                G4ThreeVector(0, 0, zCenter),
-                carbonLogical,
-                "Carbon",
-                worldLogical,
-                false,
-                carbonCount,
-                true
-            );
-
-            carbonCount++;
-
-            // FR4 layer outside Silicon
-            auto fr4Solid = new G4Tubs(
-                "FR4Solid",
-                v.outerRadius,
-                v.outerRadius + fr4Thickness,
-                halfZ,
-                0.0,
-                360.0 * deg
-            );
-
-            auto fr4Logical = new G4LogicalVolume(
-                fr4Solid,
-                fr4,
-                "FR4Logical"
-            );
-
-            fr4Logical->SetVisAttributes(fr4Vis);
-
-            new G4PVPlacement(
-                nullptr,
-                G4ThreeVector(0, 0, zCenter),
-                fr4Logical,
-                "FR4",
-                worldLogical,
-                false,
-                fr4Count,
-                true
-            );
-
-            fr4Count++;
+        if (!v.enabled) {
+            ++disabledCount;
+            continue;
         }
 
-        // ----------------------------------------------------
-        // Endcap: Carbon and FR4 layers are axial
-        // ----------------------------------------------------
+        const auto name = std::string(v.active ? "Active_" : "Passive_") +
+                          v.material + "_" + std::to_string(v.blockID);
+        const double halfZ = (v.zMax - v.zMin) * mm / 2.0;
+        const double zCenter = (v.zMax + v.zMin) * mm / 2.0;
+        auto* solid = new G4Tubs(name + "_Solid", v.innerRadius * mm,
+            v.outerRadius * mm, halfZ, 0.0, 360.0 * deg);
+        auto* logical = new G4LogicalVolume(solid, materials.at(v.material), name);
 
-        else if (v.geometryID == 1) {
+        // Preserve material colours. Visibility does not affect physics.
+        G4Colour colour(0.1, 0.3, 1.0);
+        if (v.material == "Carbon")
+            colour = G4Colour(0.5, 0.5, 0.5);
+        else if (v.material == "FR4")
+            colour = G4Colour(0.1, 0.8, 0.2);
+        auto* vis = new G4VisAttributes(colour);
+        vis->SetVisibility(v.visible);
+        logical->SetVisAttributes(vis);
 
-            // Carbon layer before Silicon along Z
-            auto carbonSolid = new G4Tubs(
-                "CarbonSolid",
-                v.innerRadius,
-                v.outerRadius,
-                carbonThickness / 2.0,
-                0.0,
-                360.0 * deg
-            );
+        // Stable copy number: disabling a block cannot renumber other hits.
+        new G4PVPlacement(nullptr, G4ThreeVector(0, 0, zCenter), logical,
+            name, worldLogical, false, v.blockID, true);
 
-            auto carbonLogical = new G4LogicalVolume(
-                carbonSolid,
-                carbon,
-                "CarbonLogical"
-            );
-
-            carbonLogical->SetVisAttributes(carbonVis);
-
-            new G4PVPlacement(
-                nullptr,
-                G4ThreeVector(
-                    0,
-                    0,
-                    v.zMin - carbonThickness / 2.0
-                ),
-                carbonLogical,
-                "Carbon",
-                worldLogical,
-                false,
-                carbonCount,
-                true
-            );
-
-            carbonCount++;
-
-            // FR4 layer after Silicon along Z
-            auto fr4Solid = new G4Tubs(
-                "FR4Solid",
-                v.innerRadius,
-                v.outerRadius,
-                fr4Thickness / 2.0,
-                0.0,
-                360.0 * deg
-            );
-
-            auto fr4Logical = new G4LogicalVolume(
-                fr4Solid,
-                fr4,
-                "FR4Logical"
-            );
-
-            fr4Logical->SetVisAttributes(fr4Vis);
-
-            new G4PVPlacement(
-                nullptr,
-                G4ThreeVector(
-                    0,
-                    0,
-                    v.zMax + fr4Thickness / 2.0
-                ),
-                fr4Logical,
-                "FR4",
-                worldLogical,
-                false,
-                fr4Count,
-                true
-            );
-
-            fr4Count++;
-        }
+        if (v.active)
+            ++activeCount;
+        else
+            ++passiveCount;
+        if (!v.visible)
+            ++hiddenCount;
     }
 
-    // --------------------------------------------------------
-    // 8. Construction summary
-    // --------------------------------------------------------
-
-    G4cout << "\n========================================" << G4endl;
-    G4cout << " DETECTOR GEOMETRY CONSTRUCTED" << G4endl;
-    G4cout << "========================================" << G4endl;
-
-    G4cout << "XML records: " << volumes.size() << G4endl;
-    G4cout << "Silicon volumes: " << siliconCount << G4endl;
-    G4cout << "Carbon volumes:  " << carbonCount << G4endl;
-    G4cout << "FR4 volumes:     " << fr4Count << G4endl;
-
-    G4cout << "Total volumes:   "
-           << siliconCount + carbonCount + fr4Count
-           << G4endl;
-
-    G4cout << "========================================\n" << G4endl;
-
+    G4cout << "\n=== DETECTOR GEOMETRY CONSTRUCTED ===" << G4endl;
+    G4cout << "Detector type: " << detectorType << G4endl;
+    G4cout << "Validated XML blocks: " << volumes.size() << G4endl;
+    G4cout << "Active blocks: " << activeCount << G4endl;
+    G4cout << "Passive blocks: " << passiveCount << G4endl;
+    G4cout << "Disabled blocks: " << disabledCount << G4endl;
+    G4cout << "Hidden constructed blocks: " << hiddenCount << G4endl;
+    G4cout << "Total constructed blocks: " << activeCount + passiveCount << G4endl;
     return worldPhysical;
 }
