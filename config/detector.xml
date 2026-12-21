@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<Detector name="TrackML-Geant4-Detector" units="mm" detectorType="Tracker">
+<Detector name="TrackML-Geant4-Detector" units="mm" detectorType="Tracker" blockMask="111111111111111111111111111111111111111111111111">
     <World xHalf="3000" yHalf="3000" zHalf="3500" />
     <Materials>
         <Material name="Silicon" geant4="G4_Si" />

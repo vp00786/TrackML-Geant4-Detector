@@ -134,6 +134,14 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     if (detectorType != "Tracker")
         throw std::runtime_error("Unknown detectorType: " + detectorType);
 
+    const auto blockMask = getString(detector, "blockMask");
+
+    if (blockMask.size() != 48 ||
+        blockMask.find_first_not_of("01") != std::string::npos) {
+        throw std::runtime_error(
+            "blockMask must contain exactly 48 binary digits.");
+    }
+
     if (getString(detector, "units") != "mm")
         throw std::runtime_error("Only mm length units are supported.");
 
@@ -149,6 +157,33 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     const double worldZ = getDouble(world, "zHalf");
     if (worldX <= 0 || worldY <= 0 || worldZ <= 0)
         throw std::runtime_error("World half-lengths must be positive.");
+
+    // Map each detector assembly to its Silicon block ID.
+    std::map<std::pair<int, int>, int> assemblyBitByKey;
+
+    for (auto* element = volumesElement->FirstChildElement("Volume");
+         element; element = element->NextSiblingElement("Volume")) {
+
+        if (getString(element, "material") == "Silicon") {
+            const int volumeID = getInt(element, "volumeID");
+            const int layerID = getInt(element, "layerID");
+            const int blockID = getInt(element, "blockID");
+
+            if (blockID < 0 || blockID >= 48)
+                throw std::runtime_error(
+                    "Silicon blockID must be between 0 and 47.");
+
+            const auto key = std::make_pair(volumeID, layerID);
+
+            if (!assemblyBitByKey.emplace(key, blockID).second)
+                throw std::runtime_error(
+                    "Duplicate Silicon assembly mapping.");
+        }
+    }
+
+    if (assemblyBitByKey.size() != 48)
+        throw std::runtime_error(
+            "Expected exactly 48 Silicon detector assemblies.");
 
     // 2. Read material definitions. FR4 retains the original composition.
     std::map<std::string, MaterialConfig> materialConfigs;
@@ -184,6 +219,17 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
         const auto type = getString(element, "type");
         v.enabled = getFlag(element, "enabled");
         v.visible = getFlag(element, "visible");
+
+        const auto assemblyKey = std::make_pair(v.volumeID, v.layerID);
+        const auto assemblyIt = assemblyBitByKey.find(assemblyKey);
+
+        if (assemblyIt == assemblyBitByKey.end())
+            throw std::runtime_error(
+                "No Silicon assembly found for block " +
+                std::to_string(v.blockID));
+
+        const int assemblyBit = assemblyIt->second;
+        v.enabled = v.enabled && (blockMask[assemblyBit] == '1');
         v.zMin = getDouble(element, "zMin");
         v.zMax = getDouble(element, "zMax");
         v.innerRadius = getDouble(element, "innerRadius");
